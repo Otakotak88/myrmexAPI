@@ -1,0 +1,18 @@
+{
+  "name": "myrmexapi",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "dev": "tsx --watch src/server.ts"
+  },
+  "author": "Otávio Colvara",
+  "license": "ISC",
+  "description": "API para o aplicativo bibliomex",
+  "dependencies": {
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.5",
+    "tsx": "^4.20.6"
+  }
+}
