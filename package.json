@@ -10,10 +10,13 @@
   "description": "API para o aplicativo bibliomex",
   "dependencies": {
     "@prisma/client": "^5.19.1",
+    "bcrypt": "^6.0.0",
     "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
     "zod": "^4.1.12"
   },
   "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
     "@types/express": "^5.0.5",
     "@types/node": "^20.14.12",
     "prisma": "^5.19.1",
