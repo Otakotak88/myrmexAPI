@@ -40,7 +40,7 @@ class UsersController{
 
         const { password: _, ...userWithoutPassword } = user
         
-        return response.json({ user: userWithoutPassword })
+        return response.status(201).json({ user: userWithoutPassword })
     }
 }
 
