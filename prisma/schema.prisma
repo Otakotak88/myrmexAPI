@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  Student
+  Professor
+}
+
+model User{
+  id String @id @default(uuid())
+  name String
+  password String
+
+  role UserRole @default(Student)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt() @map("updated_at")
+
+  projects ProjectMember[]
+
+  @@map("users")
+}
+
+model Project{
+  id String @id @default(uuid())
+  name String
+  description String
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt() @map("updated_at")
+
+  members ProjectMember[]
+
+  @@map("projects")
+}
+
+model ProjectMember{
+  id String @id @default(uuid())
+  userId String @map("user_id")
+  projectId String @map("project_id")
+
+  member User @relation(fields: [userId], references: [id])
+  project Project @relation(fields: [projectId], references: [id])
+
+  @@map("project_members")
+}
