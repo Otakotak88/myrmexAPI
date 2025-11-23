@@ -9,6 +9,11 @@ import { UserRole } from "@prisma/client";
 const userRoutes = Router()
 const usersController = new UsersController()
 
-userRoutes.post("/", ensureAuthenticated, verifyUserAuthorization([ UserRole.Admin ]), usersController.create)
+userRoutes.post(
+    "/", 
+    //ensureAuthenticated, 
+    //verifyUserAuthorization([ UserRole.Admin ]), 
+    usersController.create
+)
 
 export { userRoutes }

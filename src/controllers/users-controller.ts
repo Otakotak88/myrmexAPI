@@ -6,13 +6,15 @@ import { hash } from "bcrypt"
 import { AppError } from "@/utils/app-error";
 import { prisma } from "@/database/prisma";
 
+import { UserRole } from "@prisma/client";
+
 class UsersController{
     async create(request: Request, response: Response){
         const bodySchema = z.object({
             name: z.string().trim().min(3),
             password: z.string().trim().min(6),
             email: z.email(),
-            role: z.enum(["Student", "Professor"])
+            role: z.enum([ UserRole.Admin, UserRole.Professor, UserRole.Student  ])
         })
 
         const { name, password, email, role } = bodySchema.parse(request.body)

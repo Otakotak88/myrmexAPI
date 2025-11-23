@@ -10,6 +10,28 @@ import { UserRole } from "@prisma/client";
 const projectRoutes = Router()
 const projectsController = new ProjectsController()
 
-projectRoutes.post("/", ensureAuthenticated, verifyUserAuthorization([ UserRole.Admin, UserRole.Professor, UserRole.Student ]), projectsController.create)
+projectRoutes.post(
+    "/", 
+    ensureAuthenticated, 
+    verifyUserAuthorization([ UserRole.Admin, UserRole.Professor, UserRole.Student ]), 
+    projectsController.create
+)
+
+projectRoutes.get(
+    "/:project_id", 
+    ensureAuthenticated, 
+    verifyUserAuthorization([ UserRole.Admin, UserRole.Professor, UserRole.Student ]), 
+    projectsController.index
+)
+
+projectRoutes.get(
+    "/:project_id/details", 
+    ensureAuthenticated, 
+    verifyUserAuthorization([ UserRole.Admin, UserRole.Professor, UserRole.Student ]), 
+    projectsController.show
+)
+
+
+
 
 export { projectRoutes }
