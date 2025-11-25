@@ -4,6 +4,7 @@ import { ProjectsController } from "@/controllers/projects-controller";
 
 import { ensureAuthenticated } from "@/middlewares/ensure-authenticated";
 import { verifyUserAuthorization } from "@/middlewares/verify-user-authorization";
+import { checkProjectMembers } from "@/middlewares/check-project-members";
 
 import { UserRole } from "@prisma/client";
 
@@ -31,7 +32,13 @@ projectRoutes.get(
     projectsController.show
 )
 
-
+projectRoutes.put(
+    "/:project_id",
+    ensureAuthenticated,
+    verifyUserAuthorization([ UserRole.Admin, UserRole.Professor, UserRole.Student ]),
+    checkProjectMembers,
+    projectsController.update
+)
 
 
 export { projectRoutes }

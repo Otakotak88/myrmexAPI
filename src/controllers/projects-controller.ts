@@ -92,19 +92,22 @@ class ProjectsController{
         .uuid()
         .parse(request.params.project_id)
 
-        const projectMembers = await prisma.project.findMany({
+        const project = await prisma.project.findUnique({
             where: {
                 id: project_id
             },
-            select: {
-                name: true,
-                description: true,
+            include: {
                 members: {
                     select: {
                         member: {
                             select: {
+                                id: true,
                                 name: true,
-                                email: true
+                                email: true,
+                                role: true,
+                                createdAt: true,
+                                updatedAt: true,
+                                _count: true
                             }
                         }
                     }
@@ -112,16 +115,119 @@ class ProjectsController{
             }
         })
 
-        const cleanProjects = projectMembers.map( project => ({
-            ...project,
-            members: project.members.map(m => m.member)
-        }))
+        if(!project){
+            throw new AppError("Project not found", 404)
+        }
 
-        return response.json( cleanProjects )
+        const cleanProject = {
+            ...project,
+            members: project?.members.map(member => [
+                member.member
+            ])
+        }
+
+        return response.json( cleanProject )
     }
 
     async update(request: Request, response: Response){
-        return response.json({ message: "atualizooo" })
+        const project_id = z
+        .uuid()
+        .parse(request.params.project_id)
+
+        const bodySchema = z.object({
+            name: z.string().min(3),
+            description: z.string().min(20),
+            members: z.array(z.uuid()).min(1, { message: "Project must have 1 or more members" })
+        })
+
+        const { name, description, members: newMembers } = bodySchema.parse(request.body)
+
+        // Updates the project on the "projects" table
+        const project = await prisma.project.update({
+            where: {
+                id: project_id
+            },
+            data: {
+                name,
+                description
+            }
+        })
+
+        // Verifies if all new members exist
+        const validMembers = await prisma.user.findMany({
+            where: {
+                id: {in: newMembers}
+            }
+        })
+
+        if(validMembers.length !== newMembers.length){
+            throw new AppError("Not all members exists")
+        }
+
+        // Gets all the current members of the project
+        const currentMembers = await prisma.projectMember.findMany({
+            where: {
+                projectId: project_id
+            },
+            select: {
+                userId: true
+            }
+        })
+
+        const oldMembers = currentMembers.map(member => member.userId )
+
+        const removeMembers: string[] = []
+        const addMembers: string[] = []
+
+        // List of registers of members that will be removed
+        for(let i in oldMembers){
+            if(!newMembers.includes(oldMembers[i]) && oldMembers[i] !== null){
+
+                const register = await prisma.projectMember.findFirst({
+                    where: {
+                        projectId: project_id,
+                        userId: oldMembers[i]
+                    },
+                    select: {
+                        id: true
+                    }
+                })
+
+                if(!register){
+                    throw new AppError("Register not found", 404)
+                }
+
+                removeMembers.push(register.id)
+            }
+        }
+
+        // List of members that will be added
+        for(let i in newMembers){
+            if(!oldMembers.includes(newMembers[i]) && newMembers[i] !== null){
+                addMembers.push(newMembers[i])
+            }
+        }
+
+        // Creates register of project members in the database
+        if(addMembers[0]){
+            const data = addMembers.map(userId => ({
+                userId,
+                projectId: project_id
+            }))
+
+            await prisma.projectMember.createMany({
+                data
+            })
+        }
+
+        // Removes old users registers
+        await prisma.projectMember.deleteMany({
+            where: {
+                id: { in: removeMembers }
+            }
+        })
+
+        return response.json({ addMembers, removeMembers })
     }
 }
 
