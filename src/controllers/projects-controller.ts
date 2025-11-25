@@ -227,7 +227,7 @@ class ProjectsController{
             }
         })
 
-        return response.json({ addMembers, removeMembers })
+        return response.json()
     }
 }
 
