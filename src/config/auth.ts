@@ -1,6 +1,10 @@
-export const authConfig: AuthConfig = {
+import { env } from "@/env"
+
+const authConfig: AuthConfig = {
     jwt: {
-        expiresIn: process.env.EXPIRES_IN,
-        secret: process.env.JWT_SECRET
+        expiresIn: env.EXPIRES_IN,
+        secret: env.JWT_SECRET
     }
 }
+
+export { authConfig }

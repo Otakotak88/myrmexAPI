@@ -32,8 +32,7 @@ class SessionsController{
             throw new AppError("Email e/ou senha incorretos")
         }
 
-        const { expiresIn } = authConfig.jwt
-        const secret = env.JWT_SECRET
+        const { expiresIn, secret } = authConfig.jwt
 
         const token = sign(
             {

@@ -28,7 +28,8 @@ class ProjectsController{
         if(projectDuplicate){
             throw new AppError("Project already exists")
         }
-
+        
+        // Checks if there are any duplicate member
         const uniqueMembers: string[] = []
 
         for(let i in members){
@@ -37,7 +38,6 @@ class ProjectsController{
             }
         }
 
-        // Checks if there are any duplicate member
         if(members.length !== uniqueMembers.length){
             throw new AppError("There cannot be any member duplicates")
         }
