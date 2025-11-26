@@ -10,7 +10,7 @@ const userRoutes = Router()
 const usersController = new UsersController()
 
 userRoutes.post(
-    "/admin", 
+    "/", 
     //ensureAuthenticated, 
     //verifyUserAuthorization([ UserRole.Admin ]), 
     usersController.create

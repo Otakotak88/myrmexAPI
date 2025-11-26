@@ -19,14 +19,14 @@ projectRoutes.post(
 )
 
 projectRoutes.get(
-    "/:project_id", 
+    "/", 
     ensureAuthenticated, 
     verifyUserAuthorization([ UserRole.Admin, UserRole.Professor, UserRole.Student ]), 
     projectsController.index
 )
 
 projectRoutes.get(
-    "/:project_id/details", 
+    "/:project_id", 
     ensureAuthenticated, 
     verifyUserAuthorization([ UserRole.Admin, UserRole.Professor, UserRole.Student ]), 
     projectsController.show
