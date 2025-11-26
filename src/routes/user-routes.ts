@@ -16,4 +16,11 @@ userRoutes.post(
     usersController.create
 )
 
+userRoutes.put(
+    "/",
+    ensureAuthenticated,
+    verifyUserAuthorization([ UserRole.Admin, UserRole.Professor, UserRole.Student ]), 
+    usersController.update
+)
+
 export { userRoutes }
