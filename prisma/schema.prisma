@@ -13,11 +13,17 @@ enum UserRole {
   Admin
 }
 
+enum ProjectRole {
+  Student
+  Professor
+}
+
 model User{
   id String @id @default(uuid())
   name String
   password String
   email String @unique()
+  description String?
 
   role UserRole @default(Student)
 
@@ -46,6 +52,7 @@ model ProjectMember{
   id String @id @default(uuid())
   userId String @map("user_id")
   projectId String @map("project_id")
+  projectRole ProjectRole @default(Student) @map("project_role")
 
   member User @relation(fields: [userId], references: [id])
   project Project @relation(fields: [projectId], references: [id])
