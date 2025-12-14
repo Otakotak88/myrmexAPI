@@ -14,10 +14,11 @@ class UsersController{
             name: z.string().trim().min(3),
             password: z.string().trim().min(6),
             email: z.email(),
+            description: z.string().trim(),
             role: z.enum([ UserRole.Admin, UserRole.Professor, UserRole.Student ])
         })
 
-        const { name, password, email, role } = bodySchema.parse(request.body)
+        const { name, password, email, description, role } = bodySchema.parse(request.body)
         
         const hashedPassword = await hash(password, 8)
 
@@ -36,7 +37,8 @@ class UsersController{
                 name, 
                 password: hashedPassword,
                 email,
-                role
+                role,
+                description
             }
         })
 
@@ -50,10 +52,11 @@ class UsersController{
             name: z.string().trim().min(3),
             password: z.string().trim().min(6),
             email: z.email(),
+            description: z.string().trim().optional(),
             role: z.enum([ UserRole.Admin, UserRole.Professor, UserRole.Student ])
         })
 
-        const { name, password, email, role } = bodySchema.parse(request.body)
+        const { name, password, email, description, role } = bodySchema.parse(request.body)
 
         const user = await prisma.user.findUnique({
             where: {
@@ -75,7 +78,8 @@ class UsersController{
                 name,
                 email,
                 password: hashedPassword,
-                role
+                role,
+                description
             }
         })
 
