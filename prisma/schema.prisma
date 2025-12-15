@@ -15,7 +15,7 @@ enum UserRole {
 
 enum ProjectRole {
   Student
-  Professor
+  Mentor
 }
 
 model User{

@@ -20,7 +20,7 @@ class ProjectsController{
             members: z.array(
                 z.object({
                     id: z.uuid(),
-                    projectRole: z.enum([ProjectRole.Professor, ProjectRole.Student])
+                    projectRole: z.enum([ProjectRole.Mentor, ProjectRole.Student])
                 })
             ).min(1)
         })
@@ -64,6 +64,26 @@ class ProjectsController{
         if(users.length !== uniqueMembers.length){
             throw new AppError("Not all members exist")
         }
+
+        // Checks if there is a Mentor
+        const mentors: string[] = []
+
+        members.forEach(member => {
+            if(member.projectRole === ProjectRole.Mentor){
+                mentors.push(member.id)
+            }
+        })
+
+        if(!mentors[0]){
+            throw new AppError("Project must have a mentor professor")
+        }
+
+        users.forEach(user => {
+            // Verifies if the professor is selected as Mentor
+            if( user.role === UserRole.Professor && !mentors.includes(user.id)){
+                throw new AppError("Professors must be mentors")
+            }
+        })
 
         // Creates the project in the database
         const project = await prisma.project.create({
@@ -153,7 +173,7 @@ class ProjectsController{
             members: z.array(
                 z.object({
                     id: z.uuid(),
-                    projectRole: z.enum([ProjectRole.Professor, ProjectRole.Student])
+                    projectRole: z.enum([ProjectRole.Mentor, ProjectRole.Student])
                 })
             ).min(1)
         })
@@ -183,7 +203,8 @@ class ProjectsController{
                 id: { in: newUsers }
             },
             select: {
-                id: true
+                id: true,
+                role: true
             }
         })
 
@@ -198,6 +219,26 @@ class ProjectsController{
             },
             select: {
                 userId: true
+            }
+        })
+
+        // Checks if there is a Mentor
+        const mentors: string[] = []
+
+        newMembers.forEach(member => {
+            if(member.projectRole === ProjectRole.Mentor){
+                mentors.push(member.id)
+            }
+        })
+
+        if(!mentors[0]){
+            throw new AppError("Project must have a mentor professor")
+        }
+
+        validMembers.forEach(user => {
+            // Verifies if the professor is selected as Mentor
+            if( user.role === UserRole.Professor && !mentors.includes(user.id)){
+                throw new AppError("Professors must be mentors")
             }
         })
 
